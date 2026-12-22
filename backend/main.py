@@ -5,10 +5,10 @@ import logging
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import store, notify
+from . import store, notify, paper
 from .monitor import run_monitor, send_telegram_msg
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -25,6 +25,7 @@ async def _startup():
     store.ensure_vapid()
     store.get_config()  # crea config por defecto si no existe
     asyncio.create_task(run_monitor())
+    app.state.paper_task = asyncio.create_task(paper.run_paper())
     log.info("Monitor arrancado")
 
 
@@ -101,6 +102,17 @@ async def api_push_unsubscribe(request: Request):
     body = await request.json()
     store.remove_sub(body.get("endpoint"))
     return {"ok": True}
+
+
+@app.get("/api/paper")
+async def api_paper():
+    return paper.summary()
+
+
+@app.get("/api/paper/trades.csv")
+async def api_paper_csv():
+    return Response(paper.to_csv(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=simulado_btc.csv"})
 
 
 # ----------------------- Frontend (PWA) -----------------------

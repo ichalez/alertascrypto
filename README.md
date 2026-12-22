@@ -47,6 +47,17 @@ guardan en `./data` (persisten entre reinicios).
 > claro, usa Telegram para los avisos, o pon un proxy con certificado (Caddy/Nginx) o
 > un dominio detrás de tu Coolify/Easypanel.
 
+## Registro simulado (sin dinero)
+
+`backend/paper.py` anota una regla fija en BTCUSDT 5m: largo si el RSI cruza por debajo de
+30, corto si cruza por encima de 70, salida cuando vuelve a 50, sin stop. Usa el bid/ask de
+Binance 20 s después del cierre de la vela. Es independiente de las alarmas y no opera.
+
+- `/api/paper` — posición abierta, estadísticas y últimas operaciones.
+- `/api/paper/trades.csv` — registro completo.
+- Variables: `PAPER_ENABLED=0` lo apaga; `PAPER_DELAY=20` son los segundos de retraso.
+- Se guarda en `data/paper.json`. No cambies las reglas a mitad de la prueba.
+
 ## Notas
 
 - Si Binance está geobloqueado en tu VPS, define `DATA_BASE` con otro endpoint compatible
